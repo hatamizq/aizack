@@ -1,0 +1,13 @@
+{
+  "name": "aizack",
+  "description": "Restate intent, plan, execute with independent watchers (challenge, slop-check, code review, intent audit), evidence-first verification, and per-user work style + principles.",
+  "version": "0.1.0",
+  "author": {
+    "name": "hatamizq",
+    "url": "https://github.com/hatamizq"
+  },
+  "homepage": "https://github.com/hatamizq/aizack",
+  "repository": "https://github.com/hatamizq/aizack",
+  "license": "MIT",
+  "keywords": ["workflow", "planning", "review", "principles", "hooks"]
+}
