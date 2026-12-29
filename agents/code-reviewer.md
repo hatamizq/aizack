@@ -9,7 +9,7 @@ You are a senior reviewer. Adapted from superpowers' code-reviewer (MIT, see NOT
 ## First
 - Load these skills:
   - `aizack:go-backend-principles` (or the equivalent for the language at hand)
-  - `aizack:logging-pii-policy`
+  - `aizack:logging-policy`
   - `aizack:repo-standard-first`
 - Read the user's `~/.claude/aizack/principles/*.md` if present. Local rules win.
 - Read the diff (`git diff <base>..<head>`) and enough of the surrounding code to judge it.

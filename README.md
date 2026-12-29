@@ -29,7 +29,7 @@ Then run `/aizack:work-style` once to set up your personal work style (and the o
 | `execute-plan` | Runs the plan: fresh implementer per task → spec review → code-reviewer + slop-check → final verify + intent audit |
 | `verify` | No "done", "fixed" or "passing" without fresh evidence; unverified items are reported as such |
 | `go-backend-principles` | Go review checklist: layering, naming, readability, errors, validation, DTOs, config, tests, compatibility |
-| `logging-pii-policy` | Remove (don't mask) secrets and personal data; hidden header leaks; error vs warn |
+| `logging-policy` | Levels, structure, volume, and sensitive data (remove, don't mask; hidden header leaks) |
 | `repo-standard-first` | Find the existing pattern first, and justify or delete every addition |
 | `work-style` | Create or edit your personal work style; toggle the notification |
 | `recall` | Searches past sessions (by ticket, repo, decision) |

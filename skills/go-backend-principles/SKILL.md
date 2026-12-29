@@ -26,13 +26,12 @@ Each rule below is phrased as the question a reviewer would ask.
 - **Extract a private function** for a block that forms one unit of work, e.g. a whole transaction or unit-of-work block.
 - **Push filters into the query or repository predicate** instead of loading rows and filtering in code.
 - **Pass values inline** instead of adding throwaway variables. Give helpers sensible defaults rather than making every caller pass the same value.
-- **Use structured logging with multiple fields** (`WithFields`) instead of chaining single-field calls.
 
 ## 4. Errors
 - **Is any error or result ignored?** `exists, _ :=` or a `bool` that's never checked: what happens when it's false?
 - **Don't force-map errors.** If a 400 can mean several things, don't map all of them to one meaning (e.g. "invalid credentials").
 - **Branch on error codes or types, not on message strings.**
-- **Log errors with their cause** (`err`), and make sure the log message matches what actually happened.
+- **Logging** follows `aizack:logging-policy` (levels, cause, structure, sensitive data).
 - **Respect `context` cancellation and timeouts** on outbound calls.
 
 ## 5. Validation and edge cases

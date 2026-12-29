@@ -27,7 +27,7 @@ For large pulls, delegate to a subagent and keep only its summary.
 Read these before proposing anything:
 - `~/.claude/aizack/work-style.md`
 - `~/.claude/aizack/principles/*.md`
-- the aizack principle skills (`go-backend-principles`, `logging-pii-policy`, `repo-standard-first`)
+- the aizack principle skills (`go-backend-principles`, `logging-policy`, `repo-standard-first`)
 - the project memory, if one exists
 
 Only propose what is **new**, **contradicts** an existing rule, or is **duplicated** across places and should be merged.
