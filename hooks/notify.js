@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 'use strict';
-// Stop: optional desktop notification. Enabled only when ~/.claude/aizack/config.json has "notify": true.
+// Stop: optional desktop notification. Off unless enabled with `/aizack:setup notify on`.
 
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { readConfig } = require('../lib/config');
+const cfg = require('../lib/config');
 const t = require('../lib/transcripts');
 
 let raw = '';
 process.stdin.on('data', d => { raw += d; });
 process.stdin.on('end', () => {
-  if (readConfig().notify !== true) return;
+  if (cfg.get('notify') !== true) return;
   let input = {}; try { input = JSON.parse(raw || '{}'); } catch (_) { /* empty */ }
 
   let msg = input.last_assistant_message || '';

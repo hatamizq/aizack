@@ -1,6 +1,6 @@
 # Work Style
 
-<!-- Copy to ~/.claude/aizack/work-style.md and fill in. Delete sections you don't need.
+<!-- Created by `/aizack:setup work-style` (or copy to ~/.claude/aizack/work-style.md). Delete sections you don't need.
      Loaded into every Claude Code session by the aizack SessionStart hook. -->
 
 ## Collaboration

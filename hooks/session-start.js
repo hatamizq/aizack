@@ -6,27 +6,29 @@
 const fs = require('fs');
 const path = require('path');
 const t = require('../lib/transcripts');
-const { USER_DIR, readConfig, readUserFile } = require('../lib/config');
+const cfg = require('../lib/config');
 
 function main(input) {
-  const cfg = readConfig();
   const out = ['# aizack session context'];
+  if (!cfg.exists()) {
+    out.push('', 'aizack is running on defaults. Once, briefly, suggest the user run `/aizack:setup` to see and adjust them.');
+  }
 
-  const style = readUserFile('work-style.md');
+  const style = cfg.readUserFile('work-style.md');
   if (style && style.trim()) {
     out.push('', '## Work style (~/.claude/aizack/work-style.md) — follow it', '', t.clip(style.trim(), 8000));
   } else {
-    out.push('', 'No work style set. Once, briefly, suggest the user run `/aizack:work-style` to create one.');
+    out.push('', 'No work style set. `/aizack:setup work-style` creates one.');
   }
 
   let principles = [];
-  try { principles = fs.readdirSync(path.join(USER_DIR, 'principles')).filter(f => f.endsWith('.md')); } catch (_) { /* none */ }
+  try { principles = fs.readdirSync(path.join(cfg.USER_DIR, 'principles')).filter(f => f.endsWith('.md')); } catch (_) { /* none */ }
   if (principles.length) {
-    out.push('', `## Local principles (${path.join(USER_DIR, 'principles')}): ${principles.join(', ')}`,
+    out.push('', `## Local principles (${path.join(cfg.USER_DIR, 'principles')}): ${principles.join(', ')}`,
       'The aizack principle skills merge these; local rules win on conflict.');
   }
 
-  const n = (cfg.recall && cfg.recall.sessions) || 5;
+  const n = cfg.get('recall.sessions');
   const dir = input.transcript_path ? path.dirname(input.transcript_path) : null;
   if (dir && n > 0) {
     const current = input.session_id || '';

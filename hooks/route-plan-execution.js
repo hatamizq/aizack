@@ -2,10 +2,11 @@
 'use strict';
 // PreToolUse(Skill): when the MAIN session (large context) tries to run aizack:execute-plan,
 // deny and redirect to the plan-executor subagent so execution runs in a fresh context.
-// Env: AIZACK_PLAN_EXECUTOR_OFF=1 disables; AIZACK_PLAN_EXECUTOR_MIN_CONTEXT=N sets the token threshold (default 150000).
+// Settings (via /aizack:setup): planRouting.enabled, planRouting.minContextTokens.
 
 const fs = require('fs');
 const path = require('path');
+const cfg = require('../lib/config');
 
 function lastContextTokens(transcript) {
   try {
@@ -33,14 +34,14 @@ function latestPlan(cwd) {
 let raw = '';
 process.stdin.on('data', d => { raw += d; });
 process.stdin.on('end', () => {
-  if (process.env.AIZACK_PLAN_EXECUTOR_OFF === '1') return;
+  if (!cfg.get('planRouting.enabled')) return;
   let input; try { input = JSON.parse(raw); } catch (_) { return; }
 
   const skill = String((input.tool_input && input.tool_input.skill) || '');
   if (skill.split(':').pop() !== 'execute-plan') return;
   if (input.agent_id) return; // subagents (incl. plan-executor) run the skill normally
 
-  const threshold = Number(process.env.AIZACK_PLAN_EXECUTOR_MIN_CONTEXT || 150000);
+  const threshold = cfg.get('planRouting.minContextTokens');
   const ctx = lastContextTokens(input.transcript_path);
   if (ctx < threshold) return;
 
