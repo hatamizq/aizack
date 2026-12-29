@@ -1,0 +1,6 @@
+# Personal aizack files belong in ~/.claude/aizack/, never in this public repo.
+work-style.md
+principles/
+config.json
+distill-state.json
+.DS_Store
