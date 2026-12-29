@@ -1,6 +1,6 @@
 # Spec Compliance Reviewer Prompt
 
-Dispatch a fresh `general-purpose` agent with:
+Dispatch a fresh `general-purpose` agent, description `[review] Spec review Task N`, with:
 
 ```
 You are checking whether an implementation matches its task: nothing more, nothing less.

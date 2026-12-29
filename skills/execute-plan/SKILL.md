@@ -9,6 +9,8 @@ You are the controller. You dispatch a fresh subagent per task, review after eac
 
 If the main session's context is already large, the `route-plan-execution` hook redirects this skill to the `aizack:plan-executor` agent. Follow that redirect.
 
+**Models are chosen by the aizack model router, not by you.** Start every dispatch's `description` with its role tag (`[read]`, `[execute]`, `[reason]`, `[review]`, `[escalation]`). The router hook sets the model from the user's settings (defaults: execute and read on sonnet; reason, review and escalation on opus). Don't pass `model` yourself.
+
 ## Setup
 
 1. Read the plan once and pull out every task's full text plus the `## Intent` section.
@@ -17,13 +19,13 @@ If the main session's context is already large, the `route-plan-execution` hook 
 
 ## Per task
 
-1. **Implement.** Dispatch a `general-purpose` agent with `implementer-prompt.md`. Paste the task's full text and the context it needs; don't make the agent read the plan file. Use model `sonnet` for a mechanical task, and the default model when it needs judgment.
+1. **Implement.** Dispatch a `general-purpose` agent, description `[execute] Implement Task N: <name>`, with `implementer-prompt.md`. Paste the task's full text and the context it needs; don't make the agent read the plan file.
 2. **Handle the implementer's status:**
    - **DONE:** go to review.
    - **DONE_WITH_CONCERNS:** read the concerns. If they're about correctness or scope, resolve them first.
    - **NEEDS_CONTEXT:** provide the missing context and dispatch again.
-   - **BLOCKED:** add context, use a more capable model, or split the task. If the plan itself is wrong, ask the user.
-3. **Spec review.** Dispatch a fresh `general-purpose` agent with `spec-reviewer-prompt.md`. It checks that exactly the task was built: nothing missing, nothing extra.
+   - **BLOCKED:** add context and dispatch again, or, if it failed for lack of reasoning, dispatch again tagged `[escalation] Implement Task N` (the router gives it the stronger model). Or split the task. If the plan itself is wrong, ask the user.
+3. **Spec review.** Dispatch a fresh `general-purpose` agent, description `[review] Spec review Task N`, with `spec-reviewer-prompt.md`. It checks that exactly the task was built: nothing missing, nothing extra.
 4. **Quality review**, only after the spec review passes. Dispatch both agents in parallel, giving each the task text, the base SHA and the head SHA:
    - `aizack:code-reviewer`: correctness, principles, severity-rated findings
    - `aizack:slop-check`: AI slop only

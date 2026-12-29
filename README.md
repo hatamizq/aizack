@@ -49,8 +49,26 @@ Then run `/aizack:setup` once. It applies the defaults below and lists them; cha
 |---|---|---|
 | Fact-Forcing Gate | PreToolUse (Bash, Edit, Write) | Blocks the first edit or write of each file until importers, affected API and data schemas are checked; blocks destructive commands (`rm -rf`, `git reset --hard`, force push, …) until targets and rollback are listed; asks once per session for the user's instruction to be quoted before the first command (GateGuard) |
 | Session context | SessionStart | Injects your work style, your local principles list, and a digest of recent sessions in this project |
+| Model router | PreToolUse (Agent) | Classifies every subagent dispatch as read / execute / reason / review / escalation and rewrites its model to the one set for that role; logs each decision |
+| Read guard | PreToolUse (Read, Bash) | In the main session, blocks whole-file reads of big files (over 350 lines or 256 KB) and points to a `[read]` subagent, which the router runs on the cheap model |
 | Plan routing | PreToolUse (Skill) | Redirects `execute-plan` to `plan-executor` when the main context exceeds ~150k tokens |
 | Desktop notification | Stop | **Off by default**; `/aizack:setup notify on` |
+
+## Model routing
+
+Inspired by Spotify's [Portal](https://engineering.atspotify.com/2026/9/portal-by-spotify-cut-my-claude-code-token-usage-by-90): most of what a coding agent does is I/O, not thinking. That work goes to a cheaper model, and the raw text never enters the expensive main context. Portal uses an external worker model; aizack uses Claude subagents and a hook that enforces their models.
+
+| Role | Default | Examples |
+|---|---|---|
+| `read` | sonnet | exploring, searching, summarizing big files or logs |
+| `execute` | sonnet | implementing a plan task, fixing review findings |
+| `reason` | opus | brainstorm, design, `challenge`, `plan-executor` |
+| `review` | opus | spec review, `code-reviewer`, `slop-check`, `intent-audit` |
+| `escalation` | opus | retrying an implementer that got stuck |
+
+- **How a dispatch's role is decided:** first by its description tag (`[read]`, `[execute]`, …), then by agent type, then by keywords; otherwise `execute`.
+- **Edits and reasoning are never delegated to the read model.** Its summaries have no reliable line numbers, and cheap models miss subtle bugs.
+- **The main session's own model can't be switched by a hook;** choose it with `/model`.
 
 ## Workflows
 
@@ -85,6 +103,8 @@ The first run applies these defaults and lists them. Change only what you need:
 | `recall.sessions` | 5 | Recent sessions in the SessionStart digest (0 = off) |
 | `planRouting.enabled` | on | Send `execute-plan` to `plan-executor` when the main session is large |
 | `planRouting.minContextTokens` | 150000 | Context size that triggers it |
+| model router | on | read sonnet · execute sonnet · reason opus · review opus · escalation opus |
+| read guard | on | whole-file reads over 350 lines or 256 KB are delegated |
 | work style | not set | Optional; `/aizack:setup work-style` |
 | local principles | none | Optional; the first run offers to copy the templates |
 
@@ -95,6 +115,11 @@ The first run applies these defaults and lists them. Change only what you need:
 | `/aizack:setup sessions 3` | Recent sessions in the SessionStart digest (default 5, 0 = off) |
 | `/aizack:setup routing off` / `on` | Plan routing to `plan-executor` (default on) |
 | `/aizack:setup routing 120000` | Context size that triggers routing (default 150000) |
+| `/aizack:setup models` | Show the model routing table |
+| `/aizack:setup models.read haiku` | Change a role's model (`haiku`, `sonnet`, `opus`, `fable`, `inherit`) |
+| `/aizack:setup router off` / `on` | Model router (default on) |
+| `/aizack:setup readguard off` / `on` / `500` | Read guard, or its line threshold (default on, 350 lines) |
+| `/aizack:setup stats` | Dispatches per role and model, and big reads blocked, over the last 7 days |
 | `/aizack:setup work-style` | Create or edit your work style |
 
 ## Personal files (never in this repo)
@@ -105,6 +130,7 @@ Everything personal lives in `~/.claude/aizack/`:
 ├── config.json            settings, written by /aizack:setup
 ├── work-style.md          your work style (template: examples/work-style.example.md)
 ├── principles/*.md        company/repo-specific rules that extend the principle skills (templates: examples/principles/)
+├── routing.log            model-router decisions and read-guard blocks (for /aizack:setup stats)
 └── distill-state.json     last distill run
 ```
 

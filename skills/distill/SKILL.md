@@ -20,7 +20,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/distill/extract.js" --all      # every prompt
 - GitHub: `gh api "search/issues?q=reviewed-by:<user>+type:pr+updated:>=<date>"`, then the review comments of each PR
 - Bitbucket: `curl -sn https://api.bitbucket.org/2.0/repositories/<ws>/<repo>/pullrequests?q=...`, then `/comments`, keeping only comments where `user.uuid` is the user's
 
-For large pulls, delegate to a subagent and keep only its summary.
+For large pulls, delegate to a subagent tagged `[read] distill: collect review comments` and keep only its summary.
 
 ## 2. Compare against what's already written
 

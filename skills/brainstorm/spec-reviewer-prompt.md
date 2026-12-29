@@ -1,6 +1,6 @@
 # Spec Reviewer Prompt
 
-Dispatch a fresh `general-purpose` agent with:
+Dispatch a fresh `general-purpose` agent, description `[review] Spec review`, with:
 
 ```
 You are reviewing a design spec before it becomes an implementation plan.

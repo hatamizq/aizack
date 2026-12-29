@@ -1,6 +1,6 @@
 # Implementer Prompt
 
-Dispatch a `general-purpose` agent with:
+Dispatch a `general-purpose` agent, description `[execute] Implement Task N: <name>` (or `[escalation] …` when retrying a task that failed for lack of reasoning), with:
 
 ```
 You are implementing Task N: [name]
